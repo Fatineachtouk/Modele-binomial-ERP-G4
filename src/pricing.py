@@ -71,3 +71,37 @@ def crr_numpy(S0, K, T, r, sigma, N, kind="put", american=False):
             S = S0 * u**jj * d**(i - jj)
             V = np.maximum(V, np.maximum(sign * (S - K), 0))
     return float(V[0])
+
+
+def black_scholes(S0, K, T, r, sigma, kind="put"):
+    """Prix Black-Scholes d'une option europeenne (sans dividende)."""
+    import math
+
+    if kind not in ("call", "put"):
+        raise ValueError("kind doit etre call ou put")
+    if S0 <= 0 or K <= 0 or T <= 0 or sigma <= 0:
+        raise ValueError("S0, K, T et sigma doivent etre strictement positifs")
+
+    def cdf(x):
+        return 0.5 * (1.0 + math.erf(x / math.sqrt(2.0)))
+
+    d1 = (math.log(S0 / K) + (r + 0.5 * sigma ** 2) * T) / (sigma * math.sqrt(T))
+    d2 = d1 - sigma * math.sqrt(T)
+    if kind == "call":
+        return S0 * cdf(d1) - K * math.exp(-r * T) * cdf(d2)
+    return K * math.exp(-r * T) * cdf(-d2) - S0 * cdf(-d1)
+
+
+def convergence_table(S0, K, T, r, sigma, kind="put",
+                      Ns=(10, 20, 50, 100, 200, 500, 1000)):
+    """Compare l'arbre CRR europeen a Black-Scholes pour plusieurs N.
+
+    Renvoie une liste de dictionnaires {"n_steps", "price", "error"},
+    directement utilisable pour creer les lignes One2many d'Odoo.
+    """
+    bs = black_scholes(S0, K, T, r, sigma, kind)
+    rows = []
+    for N in Ns:
+        price = crr_numpy(S0, K, T, r, sigma, int(N), kind, False)
+        rows.append({"n_steps": int(N), "price": price, "error": abs(price - bs)})
+    return rows
