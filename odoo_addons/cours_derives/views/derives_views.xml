@@ -69,7 +69,7 @@
     </record>
 
     <!-- ======================================================== -->
-    <!-- OPTIONS (MISES À JOUR PROJET 4 - SEMAINE 2)             -->
+    <!-- OPTIONS (MISES À JOUR PROJET 4 - SEMAINE 2 & SEMAINE 3)  -->
     <!-- ======================================================== -->
     <record id="view_option_form" model="ir.ui.view">
         <field name="name">cours.option.form</field>
@@ -108,6 +108,25 @@
                             <field name="payoff"/>
                             <field name="profit"/>
                         </group>
+                    </group>
+
+                    <!-- BOUTONS D'ACTION SEMAINE 3 -->
+                    <div class="mb-3">
+                        <button name="action_recalculer_binomial" type="object" string="Recalculer" class="btn-primary me-2"/>
+                        <button name="action_ouvrir_wizard_convergence" type="object" string="Calculer la convergence" class="btn-secondary me-2"/>
+                        <button name="action_voir_graphique_convergence" type="object" string="Voir le graphique" class="btn-secondary"/>
+                    </div>
+
+                    <!-- TABLEAU DE CONVERGENCE (SEMAINE 3) -->
+                    <group string="Tableau de Convergence (Projet 4 - Semaine 3)">
+                        <field name="convergence_ids" nolabel="1">
+                            <tree>
+                                <field name="n_pas"/>
+                                <field name="prix_binomial"/>
+                                <field name="prix_bs"/>
+                                <field name="erreur"/>
+                            </tree>
+                        </field>
                     </group>
 
                     <group string="Bonus Volatilité Historique">
@@ -171,6 +190,54 @@
         <field name="name">Tableau de bord</field>
         <field name="res_model">cours.option</field>
         <field name="view_mode">pivot,graph,tree,form</field>
+    </record>
+
+    <!-- ======================================================== -->
+    <!-- VUES DE CONVERGENCE (GRAPHIQUE & TREE) - SEMAINE 3       -->
+    <!-- ======================================================== -->
+    <record id="view_cours_option_convergence_graph" model="ir.ui.view">
+        <field name="name">cours.option.convergence.graph</field>
+        <field name="model">cours.option.convergence</field>
+        <field name="arch" type="xml">
+            <graph string="Convergence" type="line">
+                <field name="n_pas"/>
+                <field name="prix_binomial" type="measure"/>
+                <field name="prix_bs" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_cours_option_convergence_tree" model="ir.ui.view">
+        <field name="name">cours.option.convergence.tree</field>
+        <field name="model">cours.option.convergence</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="n_pas"/>
+                <field name="prix_binomial"/>
+                <field name="prix_bs"/>
+                <field name="erreur"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- ======================================================== -->
+    <!-- FORMULAIRE POPUP DU WIZARD - SEMAINE 3                   -->
+    <!-- ======================================================== -->
+    <record id="view_convergence_wizard_form" model="ir.ui.view">
+        <field name="name">cours.option.convergence.wizard.form</field>
+        <field name="model">cours.option.convergence.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Convergence CRR">
+                <group>
+                    <field name="option_id" invisible="1"/>
+                    <field name="n_liste"/>
+                </group>
+                <footer>
+                    <button name="action_calculer" type="object" string="Calculer" class="btn-primary"/>
+                    <button string="Annuler" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
     </record>
 
     <!-- ======================================================== -->

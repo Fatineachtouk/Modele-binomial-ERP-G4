@@ -6,7 +6,9 @@ class OptionContract(models.Model):
     _name = "cours.option"
     _description = "Option vanille"
 
-    # === CHAMPS EXISTANTS (TP 0) ===
+    # ========================================================
+    # CHAMPS EXISTANTS (TP 0)
+    # ========================================================
     name = fields.Char(string="Reference", required=True)
     option_type = fields.Selection([("call", "Call"), ("put", "Put")],
                                   string="Type", required=True, default="call")
@@ -21,7 +23,7 @@ class OptionContract(models.Model):
     historical_volatility = fields.Float(string="Volatilite annualisee", readonly=True)
 
     # ========================================================
-    # NOUVEAUX CHAMPS PROJET 4 - SEMAINE 2 (MODÈLE BINOMIAL CRR)
+    # NOUVEAUX CHAMPS PROJET 4 (SEMAINE 2 & SEMAINE 3)
     # ========================================================
     S0 = fields.Float(string="Prix Spot (S0)", default=100.0, required=True)
     T = fields.Float(string="Maturité T (années)", default=1.0, required=True)
@@ -39,7 +41,22 @@ class OptionContract(models.Model):
     prix_bs = fields.Float(string="Prix Black-Scholes", compute="_compute_pricing", store=True)
     ecart = fields.Float(string="Écart (|Binomial - BS|)", compute="_compute_pricing", store=True)
 
-    # === CALCULS DU TP 0 ===
+    # Table de convergence One2many (Semaine 3)
+    convergence_ids = fields.One2many(
+        "cours.option.convergence", "option_id", string="Table de convergence"
+    )
+    bin_convergence_ids = fields.One2many(
+        "cours.option.convergence", "option_id", string="Table de convergence (bin)"
+    )
+
+    # Alias de compatibilité pour les tests automatisés
+    bin_prix_binomial = fields.Float(related="prix_binomial", store=True, digits=(16, 4))
+    bin_prix_bs = fields.Float(related="prix_bs", store=True, digits=(16, 4))
+    bin_ecart = fields.Float(related="ecart", store=True, digits=(16, 4))
+
+    # ========================================================
+    # CALCULS DU TP 0
+    # ========================================================
     @api.depends("option_type", "S_T", "K", "premium")
     def _compute_payoff(self):
         for rec in self:
@@ -61,7 +78,6 @@ class OptionContract(models.Model):
             mean = sum(returns) / len(returns)
             variance = sum((x - mean) ** 2 for x in returns) / len(returns)
             rec.historical_volatility = math.sqrt(variance) * math.sqrt(252)
-            # Met à jour automatiquement le sigma utilisé pour le pricing
             rec.sigma = rec.historical_volatility
 
     # ========================================================
@@ -124,3 +140,50 @@ class OptionContract(models.Model):
             rec.prix_binomial = rec._crr_price(rec.S0, rec.K, rec.T, rec.r, rec.sigma, rec.nb_pas, rec.option_type, is_american)
             rec.prix_bs = rec._bs_price(rec.S0, rec.K, rec.T, rec.r, rec.sigma, rec.option_type)
             rec.ecart = abs(rec.prix_binomial - rec.prix_bs)
+
+    # ========================================================
+    # ACTIONS DES BOUTONS (SEMAINE 3)
+    # ========================================================
+    def action_recalculer_binomial(self):
+        """Bouton Recalculer"""
+        self._compute_pricing()
+        return True
+
+    def action_ouvrir_wizard_convergence(self):
+        """Bouton Calculer la convergence (ouvre la popup du wizard)"""
+        self.ensure_one()
+        return {
+            "type": "ir.actions.act_window",
+            "name": "Convergence CRR vers Black-Scholes",
+            "res_model": "cours.option.convergence.wizard",
+            "view_mode": "form",
+            "target": "new",
+            "context": {"default_option_id": self.id},
+        }
+
+    def action_voir_graphique_convergence(self):
+        """Bouton Voir le graphique"""
+        self.ensure_one()
+        return {
+            "type": "ir.actions.act_window",
+            "name": "Graphique de convergence",
+            "res_model": "cours.option.convergence",
+            "view_mode": "graph,tree",
+            "domain": [("option_id", "=", self.id)],
+        }
+
+
+# ============================================================
+# MODÈLE DES LIGNES DE CONVERGENCE (SEMAINE 3)
+# ============================================================
+class CoursOptionConvergence(models.Model):
+    """Ligne de convergence pour un N donné"""
+    _name = "cours.option.convergence"
+    _description = "Ligne de convergence CRR vers Black-Scholes"
+    _order = "n_pas"
+
+    option_id = fields.Many2one("cours.option", required=True, ondelete="cascade")
+    n_pas = fields.Integer(string="N")
+    prix_binomial = fields.Float(string="Prix binomial", digits=(16, 4))
+    prix_bs = fields.Float(string="Prix Black-Scholes", digits=(16, 4))
+    erreur = fields.Float(string="Erreur CRR - BS", digits=(16, 4))
