@@ -6,6 +6,7 @@
     "data": [
         "security/ir.model.access.csv",
         "views/derives_views.xml",
+        "views/ia_wizard_views.xml",
         "views/sweep_wizard_views.xml",
     ],
     "demo": [
