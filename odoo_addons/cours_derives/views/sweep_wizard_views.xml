@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_cours_option_sweep_wizard_form" model="ir.ui.view">
+        <field name="name">cours.option.sweep.wizard.form</field>
+        <field name="model">cours.option.sweep.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Balayage de N : convergence de l'arbre CRR">
+                <group>
+                    <group string="Option">
+                        <field name="option_type"/>
+                        <field name="american"/>
+                        <field name="spot"/>
+                        <field name="strike"/>
+                        <field name="maturity"/>
+                        <field name="rate"/>
+                        <field name="volatility"/>
+                    </group>
+                    <group string="Balayage">
+                        <field name="n_list"/>
+                        <field name="price_bs"/>
+                    </group>
+                </group>
+                <field name="line_ids" nolabel="1">
+                    <tree>
+                        <field name="n_steps"/>
+                        <field name="price"/>
+                        <field name="error"/>
+                    </tree>
+                </field>
+                <footer>
+                    <button name="action_sweep" string="Balayer N" type="object" class="btn-primary"/>
+                    <button string="Fermer" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_cours_option_sweep_wizard" model="ir.actions.act_window">
+        <field name="name">Balayage de N (convergence de l'arbre)</field>
+        <field name="res_model">cours.option.sweep.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="menu_cours_option_sweep" name="Balayage de N" action="action_cours_option_sweep_wizard" sequence="94"/>
+</odoo>

@@ -105,3 +105,37 @@ def convergence_table(S0, K, T, r, sigma, kind="put",
         price = crr_numpy(S0, K, T, r, sigma, int(N), kind, False)
         rows.append({"n_steps": int(N), "price": price, "error": abs(price - bs)})
     return rows
+
+
+def parse_n_list(text):
+    """Transforme un texte comme '10, 50;100' en [10, 50, 100] (entiers >= 1, sans doublon, tries)."""
+    import re
+
+    parts = [p for p in re.split(r"[,\s;]+", str(text).strip()) if p]
+    if not parts:
+        raise ValueError("La liste de N est vide")
+    values = []
+    for p in parts:
+        if not p.isdigit() or int(p) < 1:
+            raise ValueError("N invalide : " + p)
+        values.append(int(p))
+    return sorted(set(values))
+
+
+def sweep_N(S0, K, T, r, sigma, kind="put", american=False, Ns=None):
+    """Balaye une liste de N (liste d'entiers ou texte '10, 50, 100').
+
+    Renvoie une liste de dictionnaires {"n_steps", "price", "error"}.
+    "error" = ecart absolu avec Black-Scholes europeen (pour une option americaine,
+    cet ecart mesure aussi la prime d'exercice anticipe).
+    """
+    if Ns is None:
+        Ns = (10, 20, 50, 100, 200, 500)
+    if isinstance(Ns, str):
+        Ns = parse_n_list(Ns)
+    bs = black_scholes(S0, K, T, r, sigma, kind)
+    result = []
+    for N in Ns:
+        price = crr_numpy(S0, K, T, r, sigma, int(N), kind, american)
+        result.append({"n_steps": int(N), "price": price, "error": abs(price - bs)})
+    return result
