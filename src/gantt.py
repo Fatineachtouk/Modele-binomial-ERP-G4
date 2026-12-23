@@ -1,4 +1,4 @@
-"""Gantt realise du projet (S5, Yassine) : image PNG + source Excel editable.
+"""Gantt realise du projet (S5, mis a jour en S7, Yassine) : image PNG + source Excel editable.
 
 Chronologie reelle reconstituee a partir de l'historique Git (commits sur main) et des
 fichiers docs/suivi_S*.md. Les semaines sont celles du projet (S1 = 11/11/2026), numerotees
@@ -20,21 +20,25 @@ TASKS = [
     ("Depot GitHub + Docker/Odoo 17", "Cadrage", "Fatine / Omayma", 1, 1, 1, 1, "Fait"),
     ("Fiche de lecture (Phase 0)", "Cadrage", "Fatine", 1, 1, 1, 1, "Fait"),
     ("Schema BDD (modeles a etendre)", "Cadrage", "Omayma", 1, 1, 1, 1, "Fait"),
-    ("Theorie + donnees", "Theorie", "Fatine / Yasmine", 1, 2, 1, 2, "Fait"),
+    ("Theorie CRR + hypotheses", "Theorie", "Fatine", 1, 2, 1, 2, "Fait"),
     ("Prototype Python (crr_list, crr_numpy)", "Python", "Yasmine", 1, 2, 1, 2, "Fait"),
-    ("Tests pytest", "Python", "Yassine", 1, 5, 1, 5, "Fait"),
+    ("Tests pytest (S1-S4)", "Python", "Yassine", 1, 4, 1, 4, "Fait"),
     ("Black-Scholes + convergence", "Python", "Yasmine", 3, 3, 3, 3, "Fait"),
     ("Extension Odoo (cours_derives)", "Odoo", "Omayma", 2, 3, 2, 3, "Fait"),
-    ("Vues et boutons Odoo", "Odoo", "Omayma", 4, 4, 4, 5, "Retard"),
+    ("Vues, wizard et tests Odoo", "Odoo", "Omayma", 4, 4, 4, 5, "Retard"),
     ("Balayage de N (sweep_N)", "Python", "Yasmine", 4, 4, 4, 4, "Fait"),
     ("Jeu de donnees synthetique + references", "IA", "Yassine", 3, 3, 3, 3, "Fait"),
-    ("Entrainement du MLP + export JSON", "IA", "Yassine", 4, 4, 4, 5, "Fait"),
-    ("Integration Odoo <-> IA (wizard Prix IA)", "Integration", "Yasmine", 5, 5, 5, 5, "Fait"),
-    ("Evaluation du modele IA", "IA", "Omayma", 5, 5, 5, 5, "En cours"),
+    ("Entrainement du MLP + export JSON", "IA", "Yassine", 4, 4, 4, 5, "Retard"),
+    ("Wizard Prix IA (Odoo -> MLP)", "Integration", "Yasmine", 5, 5, 5, 5, "Fait"),
+    ("Benchmark CRR / BS / IA", "Integration", "Omayma", 5, 5, 5, 7, "Retard"),
     ("Section Resultats + Gantt realise", "Rapport", "Yassine", 5, 5, 5, 5, "Fait"),
-    ("Finalisation du module + tests", "Tests", "Yasmine / Fatine", 6, 6, 6, 6, "A faire"),
-    ("Redaction du rapport (Gantt inclus)", "Rapport", "Fatine / Yassine", 1, 7, 1, 7, "En cours"),
-    ("Preparation soutenance", "Soutenance", "Tous", 6, 7, 6, 7, "A faire"),
+    ("Tests de robustesse (volatilite)", "Tests", "Omayma", 6, 6, 6, 7, "Retard"),
+    ("Tests IA et integration (S5-S7)", "Tests", "Fatine", 5, 6, 5, 7, "Retard"),
+    ("Re-entrainement MLP + benchmark reel", "Tests", "Yassine", 6, 6, 6, 7, "Fait"),
+    ("Ergonomie finale du module Odoo", "Odoo", "Yasmine", 6, 6, 6, 7, "En cours"),
+    ("Rapport final (Gantt inclus)", "Rapport", "Yassine", 6, 7, 6, 7, "Fait"),
+    ("Script de demonstration", "Soutenance", "Omayma", 7, 7, 7, 7, "Fait"),
+    ("Diapositives + repetition", "Soutenance", "Tous", 7, 7, 7, 7, "A faire"),
     ("Soutenance (15 min)", "Soutenance", "Tous", 7, 7, 7, 7, "A faire"),
 ]
 
@@ -90,4 +94,6 @@ def write_excel(tasks=TASKS, path=os.path.join(ROOT, "docs", "gantt_source.xlsx"
 
 if __name__ == "__main__":
     print("Image :", draw_gantt())
+    # docs/gantt.png : nom demande par le polycopie (section 4.3)
+    print("Image :", draw_gantt(path=os.path.join(ROOT, "docs", "gantt.png")))
     print("Source Excel :", write_excel())

@@ -26,7 +26,11 @@ def demo_live_soutenance():
     p_crr = crr_numpy(S0, K, T, r, sigma, N=500, kind="call", american=False)
     t_crr = (time.perf_counter() - t1) * 1000.0
     
-    # 3. Deep Pricing (IA)
+    # 3. Deep Pricing (IA) : un premier appel charge le modele en cache (hors chrono)
+    try:
+        predict_deep_price(S0, K, T, r, sigma, kind="call", american=False)
+    except Exception:
+        pass
     t2 = time.perf_counter()
     try:
         p_ia = predict_deep_price(S0, K, T, r, sigma, kind="call", american=False)

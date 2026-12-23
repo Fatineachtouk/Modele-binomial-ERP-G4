@@ -21,8 +21,13 @@ METRICS_PATH = os.path.join(ROOT, "models", "mlp_metrics.json")
 ODOO_MODEL_PATH = os.path.join(ROOT, "odoo_addons", "cours_derives", "data", "ia_model.json")
 
 
-def train_mlp(train_df, hidden=(64, 64), seed=42, max_iter=500):
-    """Entraine un MLP (couches cachees ReLU). Renvoie (modele, scaler)."""
+def train_mlp(train_df, hidden=(64, 64), seed=42, max_iter=1500, tol=1e-7, patience=50):
+    """Entraine un MLP (couches cachees ReLU). Renvoie (modele, scaler).
+
+    S6 : tol et patience resserres. Avec les valeurs par defaut de scikit-learn
+    (tol=1e-4, 10 a 20 iterations), l'arret anticipe coupait l'apprentissage trop tot
+    (MAE de 0,22 sur K=100 au lieu d'environ 0,06).
+    """
     from sklearn.neural_network import MLPRegressor
     from sklearn.preprocessing import StandardScaler
 
@@ -32,7 +37,8 @@ def train_mlp(train_df, hidden=(64, 64), seed=42, max_iter=500):
     model = MLPRegressor(hidden_layer_sizes=tuple(hidden), activation="relu",
                          solver="adam", learning_rate_init=1e-3,
                          early_stopping=True, validation_fraction=0.1,
-                         n_iter_no_change=20, max_iter=max_iter, random_state=seed)
+                         n_iter_no_change=patience, tol=tol, max_iter=max_iter,
+                         random_state=seed)
     model.fit(scaler.transform(X), y)
     return model, scaler
 
@@ -142,3 +148,21 @@ if __name__ == "__main__":
     for name, m in res.items():
         print(f"{name:45s} MSE={m['MSE']:.7f} MAE={m['MAE']:.5f}")
     print(f"Arbre N={tim['n_steps']} : {tim['tree_ms']:.2f} ms | MLP : {tim['ia_ms']:.3f} ms | gain x{tim['speedup']:.0f}")
+
+
+# --- S6 (Yassine) : inference mise en cache, utilisee par src/demo_quant.py ---
+_MODEL_CACHE = {}
+
+
+def predict_deep_price(S0, K, T, r, sigma, kind="call", american=True, path=MODEL_PATH):
+    """Prix Deep Pricing avec le modele charge une seule fois en memoire.
+
+    Le MLP est entraine sur des prix americains. Sans dividende, un call americain vaut
+    le call europeen : la prediction sert donc aussi pour un call europeen. Pour un put
+    europeen, le modele ne s'applique pas (il inclut la prime d'exercice anticipe).
+    """
+    if kind == "put" and not american:
+        raise ValueError("Le MLP est entraine sur des puts americains, pas europeens.")
+    if path not in _MODEL_CACHE:
+        _MODEL_CACHE[path] = load_weights(path)
+    return predict_price(_MODEL_CACHE[path], S0, K, T, r, sigma, kind)
