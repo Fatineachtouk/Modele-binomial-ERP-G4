@@ -1,5 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <record id="view_s6_sweep_tree" model="ir.ui.view">
+
+        <field name="name">cours.option.sweep.line.tree</field>
+        <field name="model">cours.option.sweep.line</field>
+
+        <field name="arch" type="xml">
+            <tree create="0" edit="0" delete="0">
+                <field name="n_steps"/>
+                <field name="price"/>
+                <field name="bs_reference"/>
+                <field name="error"/>
+            </tree>
+        </field>
+
+    </record>
+
+    <record id="view_s6_sweep_graph" model="ir.ui.view">
+
+        <field name="name">cours.option.sweep.line.graph</field>
+        <field name="model">cours.option.sweep.line</field>
+
+        <field name="arch" type="xml">
+            <graph string="Convergence CRR" type="line">
+                <field name="n_steps"/>
+                <field name="price" type="measure"/>
+            </graph>
+        </field>
+
+    </record>
+
     <record id="view_cours_option_sweep_wizard_form" model="ir.ui.view">
         <field name="name">cours.option.sweep.wizard.form</field>
         <field name="model">cours.option.sweep.wizard</field>
@@ -20,15 +50,24 @@
                         <field name="price_bs"/>
                     </group>
                 </group>
-                <field name="line_ids" nolabel="1">
+                <field name="line_ids" nolabel="1" readonly="1">
                     <tree>
                         <field name="n_steps"/>
                         <field name="price"/>
+                        <field name="bs_reference"/>
                         <field name="error"/>
                     </tree>
                 </field>
                 <footer>
                     <button name="action_sweep" string="Balayer N" type="object" class="btn-primary"/>
+                    <button name="action_show_graph"
+                            string="Voir le graphique"
+                            type="object"/>
+
+                    <button name="action_reset"
+                            string="Reinitialiser"
+                            type="object"/>
+
                     <button string="Fermer" special="cancel"/>
                 </footer>
             </form>

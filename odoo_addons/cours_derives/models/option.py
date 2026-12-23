@@ -144,6 +144,39 @@ class OptionContract(models.Model):
     # ========================================================
     # ACTIONS DES BOUTONS (SEMAINE 3)
     # ========================================================
+    def _open_pricing_wizard(self, model, title):
+
+        self.ensure_one()
+
+        return {
+            "type": "ir.actions.act_window",
+            "name": title,
+            "res_model": model,
+            "views": [(False, "form")],
+            "view_mode": "form",
+            "target": "new",
+            "context": dict(
+                self.env.context,
+                active_model=self._name,
+                active_id=self.id,
+                active_ids=self.ids,
+            ),
+        }
+
+    def action_open_sweep(self):
+
+        return self._open_pricing_wizard(
+            "cours.option.sweep.wizard",
+            "Balayage de N"
+        )
+
+    def action_open_ia(self):
+
+        return self._open_pricing_wizard(
+            "cours.option.ia.wizard",
+            "Prix IA"
+        )
+
     def action_recalculer_binomial(self):
         """Bouton Recalculer"""
         self._compute_pricing()

@@ -19,10 +19,13 @@
                     <group string="Resultats">
                         <field name="price_tree"/>
                         <field name="price_bs"/>
+                        <field name="premium"/>
                         <field name="time_tree_ms"/>
                         <field name="ia_available" invisible="1"/>
                         <field name="price_ia" invisible="not ia_available"/>
                         <field name="gap_ia" invisible="not ia_available"/>
+                        <field name="gap_ia_pct"
+                               invisible="not ia_available or not price_tree"/>
                         <field name="time_ia_ms" invisible="not ia_available"/>
                     </group>
                 </group>
@@ -34,6 +37,10 @@
                             string="Calculer avec l'IA"
                             type="object"
                             class="btn-primary"/>
+                    <button name="action_reset"
+                            string="Reinitialiser"
+                            type="object"/>
+
                     <button string="Fermer" special="cancel"/>
                 </footer>
             </form>

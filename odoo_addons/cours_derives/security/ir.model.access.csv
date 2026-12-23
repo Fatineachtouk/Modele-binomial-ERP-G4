@@ -4,3 +4,6 @@ access_cours_option,cours.option,model_cours_option,base.group_user,1,1,1,1
 access_cours_portfolio,cours.portfolio,model_cours_portfolio,base.group_user,1,1,1,1
 access_cours_option_convergence_user,cours.option.convergence user,model_cours_option_convergence,base.group_user,1,1,1,1
 access_cours_option_convergence_wizard_user,cours.option.convergence.wizard user,model_cours_option_convergence_wizard,base.group_user,1,1,1,1
+access_s6_sweep_wizard,cours.option.sweep.wizard,model_cours_option_sweep_wizard,base.group_user,1,1,1,1
+access_s6_sweep_line,cours.option.sweep.line,model_cours_option_sweep_line,base.group_user,1,1,1,1
+access_s6_ia_wizard,cours.option.ia.wizard,model_cours_option_ia_wizard,base.group_user,1,1,1,1

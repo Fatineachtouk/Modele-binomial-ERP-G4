@@ -78,6 +78,16 @@
             <form>
                 <header>
                     <button name="action_estimate_volatility" string="Estimer sigma" type="object" class="btn-secondary"/>
+
+                    <button name="action_open_sweep"
+                            string="Balayage de N"
+                            type="object"
+                            class="btn-primary"/>
+
+                    <button name="action_open_ia"
+                            string="Prix IA (americain)"
+                            type="object"
+                            class="btn-secondary"/>
                 </header>
                 <sheet>
                     <group string="Caractéristiques de l'Option">
