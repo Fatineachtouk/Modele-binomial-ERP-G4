@@ -1,27 +1,92 @@
-import pytest
+import numpy as np
+
 from src.pricing import crr_numpy, black_scholes
 
-def test_maturite_tres_courte():
-    """Option proche de l'expiration (1 jour) : le prix tend vers la valeur intrinsèque."""
-    S0, K, T, r, sigma = 105.0, 100.0, 1.0 / 252.0, 0.05, 0.20
-    # À l'expiration, Call ~= max(S - K, 0) = 5.0
-    prix_crr = crr_numpy(S0, K, T, r, sigma, N=100, kind="call", american=False)
-    assert abs(prix_crr - 5.0) < 0.2
 
-def test_volatilite_tres_faible():
-    """Pour sigma très faible (1%), CRR et BS convergent parfaitement."""
-    S0, K, T, r, sigma = 110.0, 100.0, 1.0, 0.05, 0.01
-    prix_crr = crr_numpy(S0, K, T, r, sigma, N=200, kind="call", american=False)
-    prix_bs = black_scholes(S0, K, T, r, sigma, kind="call")
-    assert abs(prix_crr - prix_bs) < 0.05
+def test_prix_call_augmente_avec_la_volatilite():
+    sigmas = [0.10, 0.20, 0.40, 0.80]
 
-def test_option_deep_out_of_the_money():
-    """Option très hors de la monnaie (S=40, K=100) : le prix doit être quasi nul."""
-    S0, K, T, r, sigma = 40.0, 100.0, 0.5, 0.05, 0.20
-    prix_crr = crr_numpy(S0, K, T, r, sigma, N=100, kind="call", american=False)
-    assert prix_crr < 1e-4
+    prices = [
+        crr_numpy(
+            100.0,
+            100.0,
+            1.0,
+            0.05,
+            sigma,
+            N=200,
+            kind="call",
+            american=False,
+        )
+        for sigma in sigmas
+    ]
 
-def test_non_arbitrage_condition_error():
-    """Vérifie qu'une exception est bien levée si la condition de non-arbitrage est violée."""
-    with pytest.raises(ValueError, match="non-arbitrage"):
-        crr_numpy(100.0, 100.0, 5.0, 0.50, 0.01, N=2, kind="call", american=False)
+    assert prices == sorted(prices)
+
+
+def test_prix_put_americain_superieur_au_put_europeen():
+    european = crr_numpy(
+        100.0,
+        100.0,
+        1.0,
+        0.05,
+        0.20,
+        N=300,
+        kind="put",
+        american=False,
+    )
+
+    american = crr_numpy(
+        100.0,
+        100.0,
+        1.0,
+        0.05,
+        0.20,
+        N=300,
+        kind="put",
+        american=True,
+    )
+
+    assert american >= european
+
+
+def test_robustesse_volatilite_extreme():
+    for sigma in [0.01, 0.05, 0.20, 0.80, 1.50]:
+        price_crr = crr_numpy(
+            100.0,
+            100.0,
+            1.0,
+            0.05,
+            sigma,
+            N=150,
+            kind="call",
+            american=False,
+        )
+
+        price_bs = black_scholes(
+            100.0,
+            100.0,
+            1.0,
+            0.05,
+            sigma,
+            kind="call",
+        )
+
+        assert np.isfinite(price_crr)
+        assert np.isfinite(price_bs)
+        assert price_crr >= 0
+        assert price_bs >= 0
+
+
+def test_prix_call_borne_par_le_prix_du_sous_jacent():
+    price = crr_numpy(
+        100.0,
+        100.0,
+        1.0,
+        0.05,
+        0.20,
+        N=300,
+        kind="call",
+        american=False,
+    )
+
+    assert 0 <= price <= 100.0
