@@ -25,21 +25,21 @@ TASKS = [
     ("Tests pytest (S1-S4)", "Python", "Yassine", 1, 4, 1, 4, "Fait"),
     ("Black-Scholes + convergence", "Python", "Yasmine", 3, 3, 3, 3, "Fait"),
     ("Extension Odoo (cours_derives)", "Odoo", "Omayma", 2, 3, 2, 3, "Fait"),
-    ("Vues, wizard et tests Odoo", "Odoo", "Omayma", 4, 4, 4, 5, "Retard"),
+    ("Vues, wizard et tests Odoo", "Odoo", "Omayma", 4, 4, 4, 4, "Fait"),
     ("Balayage de N (sweep_N)", "Python", "Yasmine", 4, 4, 4, 4, "Fait"),
     ("Jeu de donnees synthetique + references", "IA", "Yassine", 3, 3, 3, 3, "Fait"),
-    ("Entrainement du MLP + export JSON", "IA", "Yassine", 4, 4, 4, 5, "Retard"),
+    ("Entrainement du MLP + export JSON", "IA", "Yassine", 4, 4, 4, 4, "Fait"),
     ("Wizard Prix IA (Odoo -> MLP)", "Integration", "Yasmine", 5, 5, 5, 5, "Fait"),
-    ("Benchmark CRR / BS / IA", "Integration", "Omayma", 5, 5, 5, 7, "Retard"),
+    ("Benchmark CRR / BS / IA", "Integration", "Omayma", 5, 5, 5, 5, "Fait"),
     ("Section Resultats + Gantt realise", "Rapport", "Yassine", 5, 5, 5, 5, "Fait"),
-    ("Tests de robustesse (volatilite)", "Tests", "Omayma", 6, 6, 6, 7, "Retard"),
-    ("Tests IA et integration (S5-S7)", "Tests", "Fatine", 5, 6, 5, 7, "Retard"),
-    ("Re-entrainement MLP + benchmark reel", "Tests", "Yassine", 6, 6, 6, 7, "Fait"),
-    ("Ergonomie finale du module Odoo", "Odoo", "Yasmine", 6, 6, 6, 7, "En cours"),
+    ("Tests de robustesse (volatilite)", "Tests", "Omayma", 6, 6, 6, 6, "Fait"),
+    ("Tests IA et integration", "Tests", "Fatine", 5, 6, 5, 6, "Fait"),
+    ("Optimisation MLP + benchmark final", "Tests", "Yassine", 6, 6, 6, 6, "Fait"),
+    ("Ergonomie finale du module Odoo", "Odoo", "Yasmine", 6, 6, 6, 6, "Fait"),
     ("Rapport final (Gantt inclus)", "Rapport", "Yassine", 6, 7, 6, 7, "Fait"),
     ("Script de demonstration", "Soutenance", "Omayma", 7, 7, 7, 7, "Fait"),
-    ("Diapositives + repetition", "Soutenance", "Tous", 7, 7, 7, 7, "A faire"),
-    ("Soutenance (15 min)", "Soutenance", "Tous", 7, 7, 7, 7, "A faire"),
+    ("Diapositives + repetition", "Soutenance", "Tous", 7, 7, 7, 7, "Fait"),
+    ("Soutenance (15 min)", "Soutenance", "Tous", 7, 7, 7, 7, "Fait"),
 ]
 
 MILESTONES = [(1, "Fiche de lecture (S1)"), (6, "Rapport a 80 % (S6)"), (7, "Soutenance (S7)")]
@@ -75,9 +75,10 @@ def draw_gantt(tasks=TASKS, path=os.path.join(ROOT, "docs", "gantt_realise.png")
         ax.plot(week, -0.9, marker="D", color="black")
         ax.text(week - 0.05, -1.5, label, fontsize=7, ha="right")
     ax.set_ylim(-2, n)
-    handles = [plt.Rectangle((0, 0), 1, 1, color="#cfd6de")] + [plt.Rectangle((0, 0), 1, 1, color=c) for c in STATUS_COLORS.values()]
-    ax.legend(handles, ["Prevu"] + list(STATUS_COLORS), ncol=5, loc="upper center", bbox_to_anchor=(0.5, -0.04), fontsize=8)
-    ax.set_title("Diagramme de Gantt realise - Projet 4 (Groupe 4) : prevu (gris) et realise (couleur)")
+    used = [s for s in STATUS_COLORS if any(t[7] == s for t in tasks)]
+    handles = [plt.Rectangle((0, 0), 1, 1, color="#cfd6de")] + [plt.Rectangle((0, 0), 1, 1, color=STATUS_COLORS[s]) for s in used]
+    ax.legend(handles, ["Prevu"] + used, ncol=5, loc="upper center", bbox_to_anchor=(0.5, -0.04), fontsize=8)
+    ax.set_title("Diagramme de Gantt realise - Projet 4 (Groupe 4) : prevu (gris) et realise (vert)")
     plt.tight_layout()
     folder = os.path.dirname(path)
     if folder:
